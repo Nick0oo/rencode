@@ -1,0 +1,807 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "find-skills",
+      "source": "vercel-labs/skills#e7fd0e9e52f029fe87729d8185cb8caf7049f678",
+      "skill": "find-skills"
+    },
+    {
+      "name": "grill-with-docs",
+      "source": "mattpocock/skills#255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
+      "skill": "grill-with-docs"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "source": "mattpocock/skills#255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
+      "skill": "diagnosing-bugs"
+    },
+    {
+      "name": "handoff",
+      "source": "mattpocock/skills#255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
+      "skill": "handoff"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "source": "vercel-labs/agent-skills#5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "skill": "vercel-react-best-practices"
+    },
+    {
+      "name": "playwright-cli",
+      "source": "microsoft/playwright-cli#dc5f4d5616ab5a28ded12fd7101a4d49bd59a820",
+      "skill": "playwright-cli"
+    },
+    {
+      "name": "github-actions-creator",
+      "source": "davila7/claude-code-templates#c3dd98608331359f94d86063475f0dafbced13e7",
+      "skill": "github-actions-creator"
+    },
+    {
+      "name": "docker-expert",
+      "source": "davila7/claude-code-templates#c3dd98608331359f94d86063475f0dafbced13e7",
+      "skill": "docker-expert"
+    },
+    {
+      "name": "fastapi-pro",
+      "source": "davila7/claude-code-templates#c3dd98608331359f94d86063475f0dafbced13e7",
+      "skill": "fastapi-pro"
+    },
+    {
+      "name": "payload",
+      "source": "payloadcms/payload#4171cf04c7bb8feb15afe2a6ee52528140374aa9",
+      "skill": "payload"
+    },
+    {
+      "name": "rust-best-practices",
+      "source": "apollographql/skills#8d0129fdc96a1b80d999a6682e48fc11e137dc09",
+      "skill": "rust-best-practices"
+    },
+    {
+      "name": "supabase-postgres-best-practices",
+      "source": "supabase/agent-skills#c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "skill": "supabase-postgres-best-practices"
+    },
+    {
+      "name": "cloudflare",
+      "source": "cloudflare/skills#ff191de7d903788eceaf516a514ae7d3b56b924a",
+      "skill": "cloudflare"
+    },
+    {
+      "name": "aws-deployment",
+      "source": "aws/agent-toolkit-for-aws#909552d73bb74b3e00f41b51ff79a317caea8906",
+      "skill": "aws-deployment"
+    },
+    {
+      "name": "build-agents",
+      "source": "vercel/vercel-plugin#8b2c4a6491fd388f63f5ec84e8a9e78def592e4f",
+      "skill": "build-agents"
+    }
+  ],
+  "skillPacks": [
+    {
+      "name": "Mantenimiento",
+      "extras": [
+        "diagnosing-bugs",
+        "handoff"
+      ]
+    },
+    {
+      "name": "Descubrimiento",
+      "extras": [
+        "find-skills"
+      ]
+    },
+    {
+      "name": "Dominio",
+      "extras": [
+        "grill-with-docs"
+      ]
+    },
+    {
+      "name": "Next",
+      "extras": [
+        "vercel-react-best-practices",
+        "shadcn"
+      ]
+    },
+    {
+      "name": "Diseno-UI",
+      "extras": [
+        "impeccable"
+      ]
+    },
+    {
+      "name": "Astro",
+      "extras": [
+        "impeccable"
+      ]
+    },
+    {
+      "name": "Payload",
+      "extras": [
+        "payload"
+      ]
+    },
+    {
+      "name": "FastAPI",
+      "extras": [
+        "fastapi-pro"
+      ]
+    },
+    {
+      "name": "Postgres",
+      "extras": [
+        "supabase-postgres-best-practices"
+      ]
+    },
+    {
+      "name": "Go",
+      "extras": []
+    },
+    {
+      "name": "Rust",
+      "extras": [
+        "rust-best-practices"
+      ]
+    },
+    {
+      "name": "DevOps",
+      "extras": [
+        "github-actions-creator",
+        "docker-expert"
+      ]
+    },
+    {
+      "name": "QA-Web",
+      "extras": [
+        "playwright-cli"
+      ]
+    },
+    {
+      "name": "Cloudflare",
+      "extras": [
+        "cloudflare"
+      ]
+    },
+    {
+      "name": "AWS-CodePipeline",
+      "extras": [
+        "aws-deployment"
+      ]
+    },
+    {
+      "name": "Eve",
+      "extras": [
+        "build-agents"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "version": 1,
+      "name": "Mantenimiento",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "implementation": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "mantenimiento"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    },
+    {
+      "version": 1,
+      "name": "Next",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "frontend": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "next"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    },
+    {
+      "version": 1,
+      "name": "Landing-Astro",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "frontend": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "astro"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    },
+    {
+      "version": 1,
+      "name": "Payload",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "backend": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "payload",
+        "postgres"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    },
+    {
+      "version": 1,
+      "name": "FastAPI-Postgres",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "backend": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "fastapi",
+        "postgres"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    },
+    {
+      "version": 1,
+      "name": "Go",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "backend": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "go"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    },
+    {
+      "version": 1,
+      "name": "Rust",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "backend": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "rust"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    },
+    {
+      "version": 1,
+      "name": "DevOps",
+      "roles": {
+        "orchestrator": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.2-sol",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "xhigh"
+            }
+          ]
+        },
+        "research": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "devops": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "medium"
+            }
+          ]
+        },
+        "test": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-hydrogen",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "medium"
+            }
+          ]
+        },
+        "judgeA": {
+          "provider": "codex",
+          "driver": "codex",
+          "model": "gpt-6.1-terra",
+          "options": [
+            {
+              "id": "reasoningEffort",
+              "value": "high"
+            }
+          ]
+        },
+        "judgeB": {
+          "provider": "antigravity",
+          "driver": "antigravity",
+          "model": "gemini-4-neon",
+          "options": [
+            {
+              "id": "thinking_level",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "extras": [],
+      "skillPacks": [
+        "devops"
+      ],
+      "reviewPolicy": "requested-or-high-risk",
+      "codegraph": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "files": {
+    "includes": ["**", "!!**/node_modules", "!!**/.next", "!!**/.astro", "!!**/dist", "!!**/.agents", "!!**/.codegraph"]
+  },
+  "html": { "experimentalFullSupportEnabled": true },
+  "linter": {
+    "rules": {
+      "recommended": false,
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnreachable": "error",
+        "useHookAtTopLevel": "error"
+      },
+      "suspicious": {
+        "noDebugger": "error",
+        "noDoubleEquals": "error",
+        "noDuplicateObjectKeys": "error"
+      }
+    }
+  }
+}
