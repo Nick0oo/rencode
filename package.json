@@ -1,13 +1,14 @@
 {
   "name": "rencode",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "description": "Quality presets and Gentle AI workflows for T3 Code",
   "repository": "github:Nick0oo/rencode",
   "bin": { "rencode-install": "scripts/install.mjs" },
   "files": ["scripts/install.mjs", "skills/", "src/"],
   "type": "module",
+  "packageManager": "pnpm@10.8.1",
   "engines": { "node": ">=22.20.0" },
-  "scripts": { "test": "node --test", "install:app": "node scripts/install.mjs" },
+  "scripts": { "test": "node --test", "install:app": "node scripts/install.mjs", "catalog": "node scripts/catalog.mjs" },
   "dependencies": { "cross-spawn": "8.0.0", "esbuild": "0.25.12" }
 }

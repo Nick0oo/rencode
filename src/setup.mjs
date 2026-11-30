@@ -1,8 +1,8 @@
 import { cpSync, existsSync, mkdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { profileHome, readText, run, writeJson, writeText } from './process.mjs';
+import { pnpmDlxArgs, profileHome, readText, run, writeJson, writeText } from './process.mjs';
 import { compatibleTargets, projectFile, selectedSkills } from './profiles.mjs';
-import { profileQuality, stackRules } from './quality.mjs';
+import { profileQuality, projectType } from './project-types.mjs';
 
 const gentleSkills = [
   'go-testing', 'skill-creator', 'skill-improver', 'skill-registry',
@@ -21,7 +21,7 @@ export function installationSteps(profile, root) {
   }
   for (const { id, source, skill } of selectedSkills(profile)) {
     if (!skillAgents.length) throw new Error(`El perfil necesita un agente compatible para instalar ${id}.`);
-    steps.push(['npx', ['--yes', 'skills@1.9.1', 'add', source, '--skill', skill, '--agent', ...skillAgents, '--yes']]);
+    steps.push(['pnpm', [...pnpmDlxArgs, 'skills@1.9.1', 'add', source, '--skill', skill, '--agent', ...skillAgents, '--yes']]);
   }
   if (profile.codegraph) {
     steps.push(['codegraph', existsSync(join(root, '.codegraph')) ? ['status'] : ['init', '--yes']]);
@@ -47,6 +47,7 @@ function managedText(path, body) {
 
 function routingGuide(profile, root) {
   const file = basename(projectFile(root));
+  const type = profile.projectType ?? projectType(profileQuality(profile) ?? 'maintenance');
   return [
     `## rencode · ${profile.name}`,
     '',
@@ -54,7 +55,10 @@ function routingGuide(profile, root) {
     '',
     'Antes de cargar skills, revisa los controles preseleccionados por rencode y el resultado esperado. Para una regresión, añade una prueba que reproduzca el fallo cuando exista una comprobación adecuada. Para límites de arquitectura recurrentes, usa tipos, lint o una prueba de dependencias. Para flujos de usuario, registra cómo llegar, qué acción probar y qué resultado observar. Ejecuta la verificación aplicable sobre el candidato que se va a entregar. Informa los estados fallidos o sin verificar y vuelve a comprobar después de editar.',
     '',
-    stackRules[profileQuality(profile) ?? 'maintenance'],
+    `### ${type.title}`,
+    '',
+    ...type.rules.map((rule) => `- ${rule}`),
+    ...(type.checks.length ? ['', `Verificaciones adicionales de este tipo: ${type.checks.map(({ name }) => name).join(', ')}.`] : []),
     '',
     `Para delegaciones autorizadas, lee en \`${file}\` solo la ruta pertinente. Usa T3 y pasa al hijo el alcance, las rutas de skills relevantes y la evidencia que debe devolver. La referencia de roles de la skill \`rencode\` detalla la asignación.`,
     '',

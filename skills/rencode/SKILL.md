@@ -4,7 +4,7 @@ description: "Trigger: $rencode, Gentle en T3 Code. Configura proyectos, control
 license: UNLICENSED
 metadata:
   author: rencode
-  version: "0.6.1"
+  version: "0.7.0"
 ---
 
 # rencode
@@ -26,6 +26,7 @@ Al invocar la skill sola, ofrece **Proyecto nuevo**, **Configurar este repo** y 
 | Abrir proyecto nuevo | [Entrevista previa](references/design.md) y después [Configuración](references/setup.md) |
 | Configurar un repo | [Configuración](references/setup.md) |
 | Editar, importar o exportar perfiles, paquetes y extras | [Biblioteca](references/library.md) |
+| Editar tipos, perfiles, paquetes o skills del equipo en rencode | [Catálogo compartido](references/contributing.md) |
 | Verificar o asignar roles | [Trabajo y verificación](references/workflow.md) |
 | Preparar o consultar CodeGraph | [Configuración](references/setup.md) |
 | Evaluar un cambio a pedido o de riesgo alto según el perfil | [Judgment Day](references/judgment.md) |

@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { profileHome, readJson, repositoryFile, writeJson } from './process.mjs';
-import { qualityPresets } from './quality.mjs';
+import { qualityPresets, validateProjectType } from './project-types.mjs';
 
 export const projectFile = (root) => repositoryFile(root, 'rencode.json', 't3gentle.json');
 export const roles = {
@@ -10,7 +10,7 @@ export const roles = {
   review: 'Revisión', test: 'Verificación', design: 'Diseño',
   frontend: 'Frontend', backend: 'Backend', devops: 'DevOps', judgeA: 'Juez A', judgeB: 'Juez B',
 };
-const optionalSkills = {
+export const optionalSkills = {
   impeccable: { source: 'pbakaus/impeccable#89dd7ea1627fa5a68fc528212293fa9e46ee8972', skill: 'impeccable' },
   shadcn: { source: 'shadcn-ui/ui#0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4', skill: 'shadcn' },
 };
@@ -167,6 +167,8 @@ export function validateProfile(profile) {
   if (reviewPolicy !== undefined && !['requested', 'requested-or-high-risk'].includes(reviewPolicy)) {
     throw new Error('La política de juicio debe ser requested o requested-or-high-risk.');
   }
+  const type = profile.projectType === undefined ? undefined : validateProjectType(profile.projectType);
+  if (type && type.name !== profile.qualityPreset) throw new Error('El tipo guardado debe coincidir con qualityPreset.');
   return {
     version: 1, name: profile.name,
     roles: Object.fromEntries(configured.map(([role, route]) => [role, checkRoute(route, role)])),
@@ -174,6 +176,7 @@ export function validateProfile(profile) {
     ...(packs.length ? { skillPacks: [...new Set(packs.map((name) => name.toLowerCase()))] } : {}),
     ...(reviewPolicy ? { reviewPolicy } : {}),
     ...(profile.qualityPreset ? { qualityPreset: profile.qualityPreset } : {}),
+    ...(type ? { projectType: type } : {}),
     codegraph: profile.codegraph,
   };
 }
@@ -246,13 +249,12 @@ function pendingEntries(incoming, current, replace) {
   });
 }
 
-export function planLibrary(document, replace) {
+export function planLibrary(document, replace, current = exportLibrary()) {
   if (document?.version !== 1 || !['skills', 'skillPacks', 'profiles'].every((field) => Array.isArray(document[field]))) {
     throw new Error('La biblioteca requiere version: 1 y las listas skills, skillPacks y profiles.');
   }
-  const current = exportLibrary();
   const skills = document.skills.map((entry) => ({ name: entry?.name, ...checkSkill(entry?.name, entry) }));
-  const catalog = { ...skillsCatalog(), ...Object.fromEntries(skills.map((entry) => [entry.name, entry])) };
+  const catalog = { ...optionalSkills, ...Object.fromEntries([...current.skills, ...skills].map((entry) => [entry.name, entry])) };
   const packs = document.skillPacks.map((entry) => checkPack(entry, catalog));
   const available = new Map([...current.skillPacks, ...packs].map((pack) => [pack.name.toLowerCase(), pack]));
   const profiles = document.profiles.map(validateProfile);
@@ -274,6 +276,18 @@ export function importLibrary(plan, replace) {
   for (const entry of plan.skills) saveSkill(entry, replace);
   for (const pack of plan.skillPacks) savePack(pack, replace);
   for (const profile of plan.profiles) saveTemplate(profile, replace);
+}
+
+export function validateTypeSkills(types, library) {
+  const catalog = { ...optionalSkills, ...Object.fromEntries(library.skills.map((entry) => [entry.name, entry])) };
+  const packs = new Map(library.skillPacks.map((pack) => [pack.name.toLowerCase(), pack]));
+  for (const type of types) {
+    selectedSkills(type, catalog, (name) => {
+      const pack = packs.get(name);
+      if (!pack) throw new Error(`Falta el paquete ${name} del tipo ${type.name}.`);
+      return pack;
+    });
+  }
 }
 
 export function compatibleTargets(profile, key) {

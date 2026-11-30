@@ -4,6 +4,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'cross-spawn';
 
+export const pnpmDlxArgs = ['--config.package-manager-strict=false', 'dlx'];
+
 const libraryHome = join(homedir(), '.rencode');
 const previousHome = join(homedir(), '.t3gentle');
 export const profileHome = process.env.RENCODE_HOME || process.env.T3GENTLE_HOME ||

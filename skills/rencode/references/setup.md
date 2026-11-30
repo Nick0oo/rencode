@@ -10,8 +10,8 @@ node <ruta-de-la-skill>/scripts/runner.mjs apply <perfil-temporal.json>
 ```
 
 1. Usa `inspect --compact` para detectar el perfil guardado y ver las plantillas. Predetermina el tipo por el stack acordado o el perfil vigente. Usa las opciones del selector para resolver ambigüedades. Los tipos son `next`, `astro`, `payload`, `fastapi`, `go`, `rust`, `devops` y `maintenance`.
-2. Ejecuta `quality-plan` con ese tipo antes de pedir modelos o skills. Presenta los controles ejecutables y los pendientes. `maintenance` detecta stacks por sus manifiestos y el diseño guardado. Si el repo tiene una suite `quality`, úsala como fuente de sus comandos. Para opciones por stack, consulta [Stacks y controles](stacks.md).
-3. Elige los modelos, paquetes y CodeGraph. Guarda el borrador temporal fuera del repo y usa `plan` para revisar el resultado. Aplica la selección aceptada. Para guardarla como perfil reutilizable, sigue [Biblioteca](library.md).
+2. Ejecuta `quality-plan` con ese tipo antes de pedir modelos o skills. Presenta sus reglas, los controles ejecutables y los pendientes. `maintenance` detecta stacks por sus manifiestos y el diseño guardado. Si el repo tiene una suite `quality`, úsala como base. Los comandos adicionales del tipo se guardan en el perfil del repo y se ejecutan después. Para opciones por stack, consulta [Stacks y controles](stacks.md).
+3. Elige los modelos, paquetes y CodeGraph. Incluye los paquetes y extras heredados del tipo al mostrar la selección. Guarda el borrador temporal fuera del repo y usa `plan` para revisar el resultado. Aplica la selección aceptada. Para guardarla como perfil reutilizable, sigue [Biblioteca](library.md).
 
 Confirma los comandos con los scripts, la configuración y CI. Ante un hueco, indica qué evidencia falta y acuerda cómo cubrirla cuando forme parte del encargo. Presenta los controles del proyecto nuevo como trabajo pendiente hasta que el repo pueda ejecutarlos.
 

@@ -9,14 +9,18 @@ export function loadChecks(root, suite, { optional = false } = {}) {
   const config = readJson(file);
   if (optional && (config === undefined || (config?.version === 1 && config.suites && !Object.hasOwn(config.suites, suite)))) return undefined;
   const checks = config?.version === 1 && config.suites && Object.hasOwn(config.suites, suite) ? config.suites[suite] : undefined;
-  if (!Array.isArray(checks) || !checks.length || checks.some((item) =>
-    typeof item?.name !== 'string' || !item.name.trim() || !Array.isArray(item.command) || !item.command[0] ||
-    item.command.some((argument) => typeof argument !== 'string') ||
+  return validateChecks(checks, `Suite ${suite} en ${basename(file)}`);
+}
+
+export function validateChecks(checks, label, { allowEmpty = false } = {}) {
+  if (!Array.isArray(checks) || (!allowEmpty && !checks.length) || checks.some((item) =>
+    typeof item?.name !== 'string' || !item.name.trim() || !Array.isArray(item.command) || !item.command[0]?.trim?.() ||
+    item.command.some((argument) => typeof argument !== 'string' || argument.includes('\0')) ||
     (item.directory !== undefined && (typeof item.directory !== 'string' || !item.directory ||
       isAbsolute(item.directory) || win32.isAbsolute(item.directory) || item.directory.split(/[\\/]/).includes('..'))))) {
-    throw new Error(`Suite ${suite} inválida o ausente en ${basename(file)}.`);
+    throw new Error(`${label}: lista de comprobaciones inválida.`);
   }
-  return checks;
+  return checks.map(({ name, command, directory }) => ({ name, command, ...(directory ? { directory } : {}) }));
 }
 
 function projectCheck(item, candidate, env) {

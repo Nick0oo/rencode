@@ -3,14 +3,18 @@ import { designStatus, requireDesign, saveDesign, validateDesign } from './desig
 import { applyProfile, graphExclude, installationSteps } from './setup.mjs';
 import { gitRoot, readJson, run, writeJson } from './process.mjs';
 import { exportLibrary, importLibrary, loadProject, loadTemplate, planLibrary, savePack, saveSkill, saveTemplate, skillPacks, skillsCatalog, templates, updateProfileEfforts, validateProfile } from './profiles.mjs';
-import { profileQuality, qualityPlan, qualityPresets } from './quality.mjs';
+import { qualityPlan } from './quality.mjs';
+import { applyProjectType, loadProjectTypes, profileQuality, projectType } from './project-types.mjs';
 import { loadChecks, verify } from './verify.mjs';
 
-function projectQuality(root, selection) {
-  const preset = selection ?? profileQuality(loadProject(root)) ?? 'maintenance';
-  if (!qualityPresets.includes(preset)) throw new Error(`Tipo de proyecto desconocido: ${preset}.`);
+function projectQuality(root, selection, captured = false) {
+  const current = selection ? undefined : loadProject(root);
+  const preset = selection ?? profileQuality(current) ?? 'maintenance';
+  const type = current?.projectType ?? projectType(preset);
   const configured = loadChecks(root, 'quality', { optional: true });
-  return configured ? { preset, suite: 'quality', checks: configured } : qualityPlan(root, preset);
+  const checks = configured ?? qualityPlan(root, preset).checks;
+  const additions = (captured || current) && !current?.projectType ? [] : type.checks;
+  return { preset, ...(configured ? { suite: 'quality' } : {}), type, checks: [...checks, ...additions] };
 }
 
 function main([action, ...args]) {
@@ -25,6 +29,10 @@ function main([action, ...args]) {
   }
   if (action === 'read-profile' && args.length === 1) {
     console.log(JSON.stringify(loadTemplate(args[0]), null, 2));
+    return 0;
+  }
+  if (action === 'read-type' && args.length === 1) {
+    console.log(JSON.stringify(projectType(args[0]), null, 2));
     return 0;
   }
   if (action === 'export-library' && args.length === 1) {
@@ -56,6 +64,7 @@ function main([action, ...args]) {
       workspaceRoot: root ?? null,
       design: root ? designStatus(root) : { required: true },
       currentProfile: compact ? summarize(current) : current,
+      projectTypes: loadProjectTypes().map(({ name, title }) => ({ name, title })),
       templates: compact ? templates().map(summarize) : templates(),
       skillPacks: skillPacks(),
       extraSkills: compact ? Object.keys(skillsCatalog()) : skillsCatalog(),
@@ -78,16 +87,16 @@ function main([action, ...args]) {
   if ((action === 'plan' || action === 'apply') && args[0] &&
       (args.length === 1 || (action === 'apply' && args.length === 2 && args[1] === '--save-template'))) {
     requireDesign(root);
-    const profile = validateProfile(readJson(args[0]));
-    const quality = projectQuality(root, profileQuality(profile) ?? 'maintenance');
-    profile.qualityPreset = quality.preset;
+    const draft = validateProfile(readJson(args[0]));
+    const quality = projectQuality(root, profileQuality(draft) ?? 'maintenance');
+    const profile = applyProjectType(draft, quality.type);
     const steps = installationSteps(profile, root);
     if (action === 'plan') {
       console.log(JSON.stringify({ root, profile, quality, steps }, null, 2));
       return 0;
     }
     applyProfile(profile, root, steps);
-    if (args[1] === '--save-template') saveTemplate(profile, true);
+    if (args[1] === '--save-template') saveTemplate({ ...draft, qualityPreset: quality.preset, projectType: undefined }, true);
     console.log(`Perfil ${profile.name} configurado en ${root}.`);
     return 0;
   }
@@ -100,7 +109,7 @@ function main([action, ...args]) {
     return verify(root, (candidate) => loadChecks(candidate, args[1]), args[1]);
   }
   if (action === 'verify' && args[0] === '--quality' && args.length === 1) {
-    return verify(root, (candidate) => projectQuality(candidate).checks, 'quality');
+    return verify(root, (candidate) => projectQuality(candidate, undefined, true).checks, 'quality');
   }
   if (action === 'graph' && args.length === 0) {
     graphExclude(root);

@@ -6,10 +6,10 @@ Configura y verifica proyectos desde el compositor de **T3 Code**. Elige el stac
 
 ## Instalar
 
-Con **Node.js 22.20+**, npm y Git, ejecuta este comando en el equipo donde corre el agente de T3. En Windows puedes pegarlo en PowerShell o en CMD.
+Con **Node.js 22.20+**, **pnpm** y Git, ejecuta este comando en el equipo donde corre el agente de T3. En Windows puedes pegarlo en PowerShell o en CMD.
 
 ```sh
-npx --yes --allow-remote=all --package="https://codeload.github.com/Nick0oo/rencode/tar.gz/refs/tags/v0.6.1" rencode-install
+pnpm dlx "https://codeload.github.com/Nick0oo/rencode/tar.gz/refs/tags/v0.7.0"
 ```
 
 Abre un proyecto en T3 Code y selecciona **`$rencode`** en el compositor. Si ya tenías una sesión abierta, usa **Restart agent session** para refrescar el selector. T3 muestra las skills que expone el proveedor seleccionado. [Selector de T3 Code](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#commands-and-skills)
@@ -39,9 +39,15 @@ También puedes pedir **«Lista mis perfiles y paquetes»**, **«Amplía mi ecos
 | Rust | Clippy y Rustfmt | Trata advertencias como errores, comprueba formato y ejecuta pruebas del workspace. |
 | GitHub Actions / Docker | actionlint y BuildKit | Analiza workflows y Dockerfiles detectados, y valida Compose. |
 
-Biome usa npm. Ruff y SQLFluff usan `uvx`. actionlint usa Go. Rust requiere Clippy y Rustfmt. Docker usa BuildKit y Compose. Para Vercel, Cloudflare, AWS y otros destinos, usa los comandos del proyecto. Para agentes con Eve o LangChain, usa el lint del lenguaje y añade pruebas de contratos y transiciones. [Reglas por stack](skills/rencode/references/stacks.md)
+Biome usa pnpm. Ruff y SQLFluff usan `uvx`. actionlint usa Go. Rust requiere Clippy y Rustfmt. Docker usa BuildKit y Compose. Para Vercel, Cloudflare, AWS y otros destinos, usa los comandos del proyecto. Para agentes con Eve o LangChain, usa el lint del lenguaje y añade pruebas de contratos y transiciones. [Reglas por stack](skills/rencode/references/stacks.md)
 
-Versiona controles adicionales o reemplaza los predeterminados con la suite `quality` en `rencode-checks.json`. Úsala para comandos de CI, monorepos, UI o migraciones específicas. [Formato de suites](skills/rencode/references/workflow.md)
+Versiona los comandos específicos del repo en la suite `quality` de `rencode-checks.json`. Los controles compartidos del tipo se ejecutan después. [Formato de suites](skills/rencode/references/workflow.md)
+
+## Catálogo del equipo
+
+Abre el repo de rencode en T3 y usa **`$rencode` «Edita el tipo Astro del equipo»**. Puedes versionar reglas, comprobaciones y skills del tipo, y editar o crear perfiles y paquetes. El comando `pnpm catalog set` valida el cambio y actualiza sus Markdown. El repo conserva su política aplicada hasta que vuelvas a aplicar el perfil. [Guía para contribuir](CONTRIBUTING.md)
+
+[Tipos de proyecto](docs/catalogo/tipos/) · [Perfiles](docs/catalogo/perfiles.md) · [Paquetes](docs/catalogo/paquetes.md) · [Skills](docs/catalogo/skills.md)
 
 ## Estado de la integración
 
@@ -52,7 +58,8 @@ La elección de evidencia antes de cargar skills se inspira en [la charla de Lau
 ## Desarrollo
 
 ```sh
-npm ci
-npm test
-npm run install:app
+pnpm install --frozen-lockfile
+pnpm catalog check
+pnpm test
+pnpm install:app
 ```

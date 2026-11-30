@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { applyProfile, installationSteps } from '../src/setup.mjs';
 import { validateProfile } from '../src/profiles.mjs';
 import { qualityPlan } from '../src/quality.mjs';
+import { applyProjectType, projectType, validateProjectType } from '../src/project-types.mjs';
+import { starterUpdates } from '../src/shared-library.mjs';
 
 const runner = fileURLToPath(new URL('../src/agent.mjs', import.meta.url));
 const profile = {
@@ -92,7 +94,7 @@ test('personal skills, packs and profiles are reusable across projects without d
   const result = call(['plan', join(home, 'profiles', 'equipo.json')], root);
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout).steps;
-  const extras = plan.filter(([command]) => command === 'npx').map(([, args]) => args[args.indexOf('--skill') + 1]);
+  const extras = plan.filter(([command]) => command === 'pnpm').map(([, args]) => args[args.indexOf('--skill') + 1]);
   assert.deepEqual(extras, ['shadcn', 'impeccable', 'api-tests']);
 
   writeFileSync(draft, JSON.stringify({ name: 'Back', extras: ['shadcn'] }));
@@ -279,7 +281,7 @@ test('quality uses the existing project profile, previews scripts and records mi
   writeFileSync(join(root, 'rencode-checks.json'), JSON.stringify({ version: 1, suites: { quality: checks } }));
   const custom = call('quality-plan');
   assert.equal(custom.status, 0, custom.stderr);
-  assert.deepEqual(JSON.parse(custom.stdout), { preset: 'next', suite: 'quality', checks });
+  assert.deepEqual(JSON.parse(custom.stdout), { preset: 'next', suite: 'quality', type: projectType('next'), checks });
   assert.equal(call('verify', '--quality').status, 0);
 });
 
@@ -329,4 +331,32 @@ test('stack presets select executable linters without an existing project lint s
   assert.ok(ops.some(({ command }) => command?.includes('.github/workflows/ci.yml')));
   assert.ok(ops.some(({ command }) => command?.includes('BUILDKIT_DOCKERFILE_CHECK=error=true')));
   assert.ok(ops.some(({ command }) => command?.includes('supabase/migrations')));
+});
+
+test('a shared type adds its skills, rules and checks to the captured project', (t) => {
+  const { root } = fixture(t);
+  const type = validateProjectType({ ...projectType('astro'), rules: ['Comprueba la URL canónica.'],
+    extras: ['impeccable'], checks: [{ name: 'SEO', command: [process.execPath, '-e', 'process.exit(0)'] }] });
+  const settings = applyProjectType({ ...validateProfile(profile), codegraph: false }, type);
+  assert.deepEqual(settings.extras, ['shadcn', 'impeccable']);
+  applyProfile(settings, root, []);
+  assert.match(readFileSync(join(root, 'AGENTS.md'), 'utf8'), /Comprueba la URL canónica/);
+  writeFileSync(join(root, 'rencode-checks.json'), JSON.stringify({ version: 1, suites: { quality: [
+    { name: 'Control local', command: [process.execPath, '-v'] },
+  ] } }));
+  const result = spawnSync(process.execPath, [runner, 'verify', '--quality'], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const evidence = join(root, '.git', 't3gentle', 'verification');
+  const [receipt] = readdirSync(evidence);
+  const report = JSON.parse(readFileSync(join(evidence, receipt), 'utf8'));
+  assert.deepEqual(report.checks.map(({ name }) => name), ['Git diff', 'Control local', 'SEO']);
+  assert.throws(() => validateProjectType({ ...type, checks: [{ name: 'Fuera', command: ['node'], directory: '../elsewhere' }] }), /inválida/);
+});
+
+test('a new starter refreshes a shared default while preserving personal edits', () => {
+  const previous = { version: 1, skills: [], skillPacks: [], profiles: [validateProfile(profile)] };
+  const changed = { ...previous, profiles: [{ ...previous.profiles[0], extras: ['impeccable'] }] };
+  assert.deepEqual(starterUpdates(changed, previous, previous).profiles[0].extras, ['impeccable']);
+  const personal = { ...previous, profiles: [{ ...previous.profiles[0], codegraph: false }] };
+  assert.deepEqual(starterUpdates(changed, previous, personal).profiles, []);
 });

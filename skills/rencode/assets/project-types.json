@@ -1,0 +1,82 @@
+[
+  {
+    "name": "next",
+    "title": "Next.js, React y shadcn",
+    "summary": "Aplicaciones web con React, rutas de Next y componentes de shadcn.",
+    "rules": [
+      "Mantén secretos, autorización y acceso a datos en el servidor. Expón al cliente solo los datos que necesita la vista.",
+      "Usa componentes de servidor mientras el flujo lo permita. Acota los límites de cliente a la interacción que los requiere.",
+      "Verifica lint, tipos, build y estados inicial, vacío, error y éxito del recorrido afectado."
+    ]
+  },
+  {
+    "name": "astro",
+    "title": "Astro y landings",
+    "summary": "Sitios de contenido y páginas de marketing con pocas interacciones.",
+    "rules": [
+      "Usa islas para la interacción. Conserva el contenido principal accesible desde el HTML inicial.",
+      "Comprueba esquemas de colecciones, enlaces y la ruta generada. Prueba las islas que cambien.",
+      "Comprueba navegación por teclado y tamaños de pantalla relevantes para el recorrido."
+    ]
+  },
+  {
+    "name": "payload",
+    "title": "Payload CMS",
+    "summary": "Editorial y gestión de contenido estructurado con Payload.",
+    "rules": [
+      "Comprueba controles de acceso a nivel de colección y campo. Prueba la lectura y escritura con los roles afectados.",
+      "Mantén efectos de hooks acotados y evita recursión al actualizar documentos dentro de un hook.",
+      "Regenera tipos al cambiar el esquema y prueba migraciones sobre una base desechable."
+    ]
+  },
+  {
+    "name": "fastapi",
+    "title": "Full-Stack FastAPI y Postgres",
+    "summary": "API y aplicación web que conservan la estructura del Full-Stack FastAPI Template.",
+    "rules": [
+      "Valida entradas, permisos y respuestas en la API. Comprueba OpenAPI y regenera el cliente cuando cambie el contrato.",
+      "Mantén el esquema Postgres bajo migraciones versionadas. Prueba los cambios de datos en una base desechable.",
+      "Comprueba pytest, los scripts del frontend aplicables y la configuración de Compose."
+    ]
+  },
+  {
+    "name": "go",
+    "title": "Go",
+    "summary": "Servicios, herramientas y módulos escritos en Go.",
+    "rules": [
+      "Propaga context.Context y los errores. Conserva la causa de los errores que alcance a otro paquete.",
+      "Aísla los efectos de red, datos y reloj cuando el contrato necesite pruebas controladas.",
+      "Ejecuta go vet y go test. Añade casos de cancelación o concurrencia cuando cambien esos contratos."
+    ]
+  },
+  {
+    "name": "rust",
+    "title": "Rust",
+    "summary": "Librerías, servicios y herramientas de línea de comandos en Rust.",
+    "rules": [
+      "Propaga errores recuperables con Result. Documenta invariantes de estado y de bloques unsafe cuando sean necesarios.",
+      "Mantén Rustfmt y trata advertencias de Clippy como fallos.",
+      "Ejecuta pruebas de workspace. Para una CLI, comprueba argumentos, salidas y códigos de retorno."
+    ]
+  },
+  {
+    "name": "devops",
+    "title": "DevOps, GitHub Actions y Docker",
+    "summary": "CI, infraestructura, contenedores y preparación de despliegues.",
+    "rules": [
+      "Valida workflows, Dockerfiles y configuración de Compose antes de publicar.",
+      "Mantén secretos en el proveedor de despliegue y declara los permisos mínimos del workflow.",
+      "Documenta variables requeridas, entorno de destino y reversión. Usa el validador de AWS, Cloudflare o Vercel cuando corresponda al repo."
+    ]
+  },
+  {
+    "name": "maintenance",
+    "title": "Mantenimiento",
+    "summary": "Repos existentes con uno o varios stacks detectados por sus manifiestos.",
+    "rules": [
+      "Conserva las reglas del repo y su CI. Usa el gestor y el lockfile existentes.",
+      "Reproduce la regresión con el caso más acotado y comprueba el comportamiento afectado después del cambio.",
+      "Para migraciones de Postgres o Supabase, verifica el esquema desechable y las políticas de acceso afectadas."
+    ]
+  }
+]

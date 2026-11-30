@@ -2,28 +2,11 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { savedDesign } from './design.mjs';
-import { readJson, readText } from './process.mjs';
+import { pnpmDlxArgs, readJson, readText } from './process.mjs';
 
-const profileTypes = new Map([
-  ['next', 'next'], ['landing-astro', 'astro'], ['payload', 'payload'], ['fastapi-postgres', 'fastapi'],
-  ['go', 'go'], ['rust', 'rust'], ['devops', 'devops'], ['mantenimiento', 'maintenance'],
-]);
-export const qualityPresets = [...profileTypes.values()];
-export const profileQuality = (profile) => profile?.qualityPreset ?? profileTypes.get(profile?.name?.toLowerCase());
 const installedBiome = fileURLToPath(new URL('../assets/biome.json', import.meta.url));
 const biomeConfig = existsSync(installedBiome) ? installedBiome :
   fileURLToPath(new URL('../skills/rencode/assets/biome.json', import.meta.url));
-
-export const stackRules = {
-  next: 'Mantén secretos y acceso a datos en servidor. Verifica tipos, build y el recorrido afectado.',
-  astro: 'Usa islas para lo interactivo. Comprueba contenido, enlaces y la ruta generada.',
-  payload: 'Verifica controles de acceso y hooks. Regenera los tipos y prueba las migraciones que cambien.',
-  fastapi: 'Verifica el contrato OpenAPI, los permisos y la validación de entrada. Prueba cambios de datos en Postgres desechable.',
-  go: 'Propaga context.Context y los errores. Añade casos de concurrencia cuando cambien contratos concurrentes.',
-  rust: 'Propaga errores con Result. Usa Rustfmt y trata las advertencias de Clippy como fallos.',
-  devops: 'Valida workflows y archivos de Docker antes de publicar. Documenta variables requeridas y reversión.',
-  maintenance: 'Conserva las reglas del repo y su CI. Añade una prueba reproducible para cada regresión del encargo.',
-};
 
 function control(name, command, reason, directory) {
   return { name, ...(command ? { command } : { reason }), ...(directory ? { directory } : {}) };
@@ -36,8 +19,8 @@ function jsPreset(pkg) {
 }
 
 const locks = [
-  ['npm', ['package-lock.json', 'npm-shrinkwrap.json'], ['ci', '--ignore-scripts']],
   ['pnpm', ['pnpm-lock.yaml'], ['install', '--frozen-lockfile', '--ignore-scripts']],
+  ['npm', ['package-lock.json', 'npm-shrinkwrap.json'], ['ci', '--ignore-scripts']],
   ['bun', ['bun.lock', 'bun.lockb'], ['install', '--frozen-lockfile', '--ignore-scripts']],
   ['yarn', ['yarn.lock'], undefined],
 ];
@@ -53,7 +36,7 @@ function packageManager(root, workspace, pkg) {
 function jsControls(type, pkg, root, directory) {
   const workspace = join(root, directory ?? '');
   const { declared, manager } = packageManager(root, workspace, pkg);
-  const run = manager?.[0] ?? 'npm';
+  const run = manager?.[0] ?? 'pnpm';
   const scripts = pkg?.scripts ?? {};
   const configured = (key) => typeof scripts[key] === 'string' && scripts[key].trim() && !/no test specified/i.test(scripts[key]);
   const script = (label, names) => {
@@ -65,7 +48,7 @@ function jsControls(type, pkg, root, directory) {
   const projectLint = script('Lint', ['lint', 'lint:check']);
   const configuredBiome = [workspace, root].some((base) => ['biome.json', 'biome.jsonc'].some((file) => existsSync(join(base, file))));
   const lint = projectLint.command ? projectLint : control('Lint Biome', pkg && [
-    'npx', '--yes', '@biomejs/biome@2.4.0', 'lint', '--error-on-warnings',
+    'pnpm', ...pnpmDlxArgs, '@biomejs/biome@2.4.0', 'lint', '--error-on-warnings',
     ...(configuredBiome ? [] : ['--config-path', biomeConfig]), '.',
   ], 'Falta package.json. Linter previsto: Biome.', directory);
   const checks = [
@@ -76,7 +59,7 @@ function jsControls(type, pkg, root, directory) {
   ];
   if (type === 'payload') checks.push(script('Tipos de Payload', ['generate:types', 'payload:types']));
   const selected = type === 'node' ? checks.filter(({ command }) => command) : checks;
-  if (!selected.some(({ command }) => command && command[0] === run)) return selected;
+  if (!Object.keys(scripts).some(configured)) return selected;
 
   const lock = (base) => manager?.[1].some((file) => existsSync(join(base, file)));
   const workspaceLocked = lock(workspace);

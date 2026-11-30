@@ -14,6 +14,8 @@ Escribe un borrador JSON temporal y ejecuta el modo correspondiente. Estos modos
 
 Ejemplo interno `node <ruta-de-la-skill>/scripts/runner.mjs save-pack <borrador.json>`. Usa `--replace` solo si el usuario está editando esa entrada. Un paquete con `extras: []` usa exclusivamente la base de Gentle. Al aplicar un perfil, el motor reúne los extras sueltos y los de sus paquetes. Si el usuario pide guardar y aplicar, ejecuta los dos pasos y reporta cada resultado.
 
+Si el usuario pide que el cambio forme parte de la instalación del equipo, sigue [Catálogo compartido](contributing.md).
+
 ## Replicar una biblioteca
 
 Usa `export-library <destino.json>` para guardar los perfiles, paquetes y extras personalizados. `plan-library <archivo.json>` enumera cambios antes de tocar la biblioteca. Usa `import-library <archivo.json>` para aplicarlos. La [base inicial](../assets/starter.json) es un archivo de ese formato. Las entradas idénticas se reutilizan. Usa `--replace` para resolver diferencias autorizadas por el usuario. Registrar una skill solo guarda su fuente e ID. La instalación en un checkout ocurre al aplicar el perfil. Al importar perfiles de otro host, confirma las instancias y modelos de T3 antes de usarlos.

@@ -27,15 +27,15 @@ Pasa al rol el objetivo, rutas relevantes, criterios y el formato del resultado.
 
 Desde el checkout, ejecuta `node <ruta-de-la-skill>/scripts/runner.mjs verify --quality` para comprobar el preset o la suite `quality` del repo. Para un encargo con una suite explícita, usa `verify --suite <nombre>`. Para una prueba concreta, usa `verify -- <programa> <argumentos>`. Antes de una entrega, añade las verificaciones específicas del cambio que queden fuera de la suite. Lee el informe y reporta qué pasó, qué falló y qué quedó sin verificar. La revisión RDD sigue el contrato del proveedor cuando está configurado.
 
-Versiona las suites en `rencode-checks.json`. Define comandos como vectores de argumentos. Se ejecutan en orden en una copia temporal del árbol candidato. El primer paso puede preparar dependencias para los demás. Usa `directory` para indicar una carpeta relativa como `backend`. Los resultados quedan registrados incluso si otra comprobación falla.
+Versiona las suites en `rencode-checks.json`. Define comandos como vectores de argumentos. Se ejecutan en orden en una copia temporal del árbol candidato. El primer paso puede preparar dependencias para los demás. Usa `directory` para indicar una carpeta relativa como `backend`. `verify --quality` ejecuta después los controles del tipo guardados en el perfil del candidato. Los resultados quedan registrados incluso si otra comprobación falla.
 
 ```json
 {
   "version": 1,
   "suites": {
     "base": [
-      { "name": "Instalar dependencias", "command": ["npm", "ci", "--ignore-scripts"] },
-      { "name": "Pruebas", "command": ["npm", "test"] }
+      { "name": "Instalar dependencias", "command": ["pnpm", "install", "--frozen-lockfile", "--ignore-scripts"] },
+      { "name": "Pruebas", "command": ["pnpm", "test"] }
     ]
   }
 }

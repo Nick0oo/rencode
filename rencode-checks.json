@@ -2,9 +2,10 @@
   "version": 1,
   "suites": {
     "base": [
-      { "name": "Instalar dependencias", "command": ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"] },
-      { "name": "Lint", "command": ["npx", "--yes", "@biomejs/biome@2.4.0", "lint", "--error-on-warnings", "--config-path", "skills/rencode/assets/biome.json", "src", "scripts", "test"] },
-      { "name": "Pruebas", "command": ["npm", "test"] }
+      { "name": "Instalar dependencias", "command": ["pnpm", "install", "--frozen-lockfile", "--ignore-scripts"] },
+      { "name": "Lint", "command": ["pnpm", "dlx", "@biomejs/biome@2.4.0", "lint", "--error-on-warnings", "--config-path", "skills/rencode/assets/biome.json", "src", "scripts", "test"] },
+      { "name": "Documentación del catálogo", "command": ["pnpm", "catalog", "check"] },
+      { "name": "Pruebas", "command": ["pnpm", "test"] }
     ]
   }
 }
