@@ -4,7 +4,7 @@ description: "Trigger: $rencode, Gentle en T3 Code. Configura proyectos, control
 license: UNLICENSED
 metadata:
   author: rencode
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # rencode

@@ -9,7 +9,7 @@ Configura y verifica proyectos desde el compositor de **T3 Code**. Elige el stac
 Con **Node.js 22.20+**, npm y Git, ejecuta este comando en el equipo donde corre el agente de T3. En Windows puedes pegarlo en PowerShell o en CMD.
 
 ```sh
-npx --yes --package="github:Nick0oo/rencode#v0.6.0" rencode-install
+npx --yes --allow-remote=all --package="https://codeload.github.com/Nick0oo/rencode/tar.gz/refs/tags/v0.6.1" rencode-install
 ```
 
 Abre un proyecto en T3 Code y selecciona **`$rencode`** en el compositor. Si ya tenías una sesión abierta, usa **Restart agent session** para refrescar el selector. T3 muestra las skills que expone el proveedor seleccionado. [Selector de T3 Code](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#commands-and-skills)
