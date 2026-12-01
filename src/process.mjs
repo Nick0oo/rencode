@@ -77,3 +77,7 @@ export function gitRoot(cwd) {
   if (result.error) throw new Error(`Git: ${result.error.message}`);
   return result.status === 0 ? result.stdout.trim() : undefined;
 }
+
+export function gitPrivatePath(root, path) {
+  return run('git', ['rev-parse', '--path-format=absolute', '--git-path', path], { cwd: root, capture: true }).trimEnd();
+}

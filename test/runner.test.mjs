@@ -10,6 +10,8 @@ import { validateProfile } from '../src/profiles.mjs';
 import { qualityPlan } from '../src/quality.mjs';
 import { applyProjectType, projectType, validateProjectType } from '../src/project-types.mjs';
 import { starterUpdates } from '../src/shared-library.mjs';
+import { roleMatrix } from '../src/runtime.mjs';
+import { planWork } from '../src/work-plan.mjs';
 
 const runner = fileURLToPath(new URL('../src/agent.mjs', import.meta.url));
 const profile = {
@@ -340,7 +342,8 @@ test('a shared type adds its skills, rules and checks to the captured project', 
   const settings = applyProjectType({ ...validateProfile(profile), codegraph: false }, type);
   assert.deepEqual(settings.extras, ['shadcn', 'impeccable']);
   applyProfile(settings, root, []);
-  assert.match(readFileSync(join(root, 'AGENTS.md'), 'utf8'), /Comprueba la URL canónica/);
+  assert.match(readFileSync(join(root, 'AGENTS.md'), 'utf8'), /projectType\.rules/);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'rencode.json'), 'utf8')).projectType.rules, ['Comprueba la URL canónica.']);
   writeFileSync(join(root, 'rencode-checks.json'), JSON.stringify({ version: 1, suites: { quality: [
     { name: 'Control local', command: [process.execPath, '-v'] },
   ] } }));
@@ -359,4 +362,99 @@ test('a new starter refreshes a shared default while preserving personal edits',
   assert.deepEqual(starterUpdates(changed, previous, previous).profiles[0].extras, ['impeccable']);
   const personal = { ...previous, profiles: [{ ...previous.profiles[0], codegraph: false }] };
   assert.deepEqual(starterUpdates(changed, previous, personal).profiles, []);
+});
+
+test('onboarding loads a saved profile and reuses Gentle with selected local skills', (t) => {
+  const { root, git } = fixture(t);
+  const { root: library } = fixture(t);
+  writeFileSync(join(root, 'app.txt'), 'existing project\n');
+  const directory = join(library, 'skills');
+  const required = join(directory, 'ui-check');
+  mkdirSync(join(required, 'references'), { recursive: true });
+  mkdirSync(join(directory, 'other'));
+  writeFileSync(join(required, 'SKILL.md'), '---\nname: ui-check\ndescription: UI check\n---\nUse focused tests.\n');
+  writeFileSync(join(required, 'references', 'evidence.md'), '# Evidence\n');
+  writeFileSync(join(directory, 'other', 'SKILL.md'), '# Other\n');
+  const path = join(library, 'profile.json');
+  const settings = { ...profile, name: 'Next', codegraph: false, gentleMode: 'reuse', extras: [],
+    localSkills: ['ui-check'], skillsFrom: directory, roles: { ...profile.roles, frontend: profile.roles.orchestrator } };
+  writeFileSync(path, JSON.stringify(settings));
+  const call = (...args) => spawnSync(process.execPath, [runner, ...args], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, RENCODE_HOME: join(library, 'data') },
+  });
+  const selected = call('list-local-skills', directory);
+  assert.equal(selected.status, 0, selected.stderr);
+  assert.deepEqual(JSON.parse(selected.stdout).map(({ name }) => name), ['other', 'ui-check']);
+
+  const onboarding = call('onboard', path);
+  assert.equal(onboarding.status, 0, onboarding.stderr);
+  assert.equal(JSON.parse(onboarding.stdout).roles.find(({ id }) => id === 'frontend').route.model, 'gpt-6.2-sol');
+  const preview = call('plan', path);
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.deepEqual(JSON.parse(preview.stdout).steps, []);
+  assert.equal(JSON.parse(preview.stdout).localSkills[0].action, 'copy');
+  assert.equal(existsSync(join(root, '.agents')), false);
+
+  const applied = call('apply', path, '--save-template');
+  assert.equal(applied.status, 0, applied.stderr);
+  const saved = JSON.parse(readFileSync(join(root, 'rencode.json'), 'utf8'));
+  assert.deepEqual(saved.localSkills, ['ui-check']);
+  assert.equal(saved.gentleMode, 'reuse');
+  assert.equal(saved.skillsFrom, undefined);
+  assert.equal(JSON.parse(readFileSync(join(root, '.git', 'rencode', 'onboarding.json'), 'utf8')).skillsFrom, directory);
+  assert.equal(readFileSync(join(root, '.agents/skills/ui-check/references/evidence.md'), 'utf8'), '# Evidence\n');
+  assert.equal(existsSync(join(root, '.agents/skills/other')), false);
+  assert.equal(JSON.parse(call('plan', path).stdout).localSkills[0].action, 'reuse');
+
+  const task = join(library, 'task.json');
+  const spec = { role: 'frontend', objective: 'Check the list.', evidence: 'A passing UI check.', skills: ['ui-check'] };
+  writeFileSync(task, JSON.stringify(spec));
+  const delegated = call('prepare-delegate', task);
+  assert.equal(delegated.status, 0, delegated.stderr);
+  const brief = JSON.parse(delegated.stdout);
+  assert.equal(brief.role, 'implementation');
+  assert.equal(brief.target.providerInstanceId, 'codex');
+  assert.deepEqual(brief.target.options, [{ id: 'reasoningEffort', value: 'xhigh' }]);
+  assert.match(brief.task, /\.agents\/skills\/ui-check\/SKILL\.md/);
+  assert.doesNotMatch(brief.task, /Use focused tests/);
+
+  writeFileSync(task, JSON.stringify({ ...spec, isolation: 'worktree' }));
+  assert.match(call('prepare-delegate', task).stderr, /HEAD/);
+  git('add', '.');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'base');
+  assert.equal(call('prepare-delegate', task).status, 0);
+});
+
+test('live capabilities validate the exact model, role and options', () => {
+  const capabilities = { providers: [{ providerInstanceId: 'codex', driverKind: 'codex', canRunChildTask: true,
+    models: [{ id: 'gpt-6.2-sol', options: [{ id: 'reasoningEffort', values: ['xhigh'] }] }] }] };
+  const rows = roleMatrix(validateProfile({ ...profile, qualityPreset: 'astro' }), capabilities);
+  assert.equal(rows.find(({ id }) => id === 'orchestrator').unavailable, undefined);
+  assert.equal(rows.find(({ id }) => id === 'frontend').route, null);
+  assert.match(rows.find(({ id }) => id === 'review').unavailable, /antigravity/);
+  capabilities.providers[0].models[0].options[0].values = ['high'];
+  assert.match(roleMatrix(profile, capabilities)[0].unavailable, /reasoningEffort=xhigh/);
+});
+
+test('the parallel planner bounds concurrency, dependencies and overlapping writes', (t) => {
+  const unit = (id, writes, dependsOn = []) => ({ id, title: id, role: 'orchestrator',
+    objective: 'Change one contract.', evidence: 'Focused test.', writes, dependsOn });
+  const input = { name: 'release', tasks: [unit('api', ['api']), unit('ui', ['web']),
+    unit('schema', ['api/schema']), unit('docs', ['docs'], ['api', 'schema'])] };
+  assert.deepEqual(planWork(input).waves, [['api', 'ui'], ['schema'], ['docs']]);
+  assert.throws(() => planWork({ name: 'cycle', tasks: [unit('one', [], ['two']), unit('two', [], ['one'])] }), /ciclo/);
+
+  const { root, git } = fixture(t);
+  const { root: draftDir } = fixture(t);
+  writeFileSync(join(root, 'rencode.json'), JSON.stringify(profile));
+  git('add', 'rencode.json');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'base');
+  const draft = join(draftDir, 'plan.json');
+  writeFileSync(draft, JSON.stringify(input));
+  const call = (...args) => spawnSync(process.execPath, [runner, ...args], { cwd: root, encoding: 'utf8' });
+  assert.equal(call('save-work-plan', draft).status, 0);
+  assert.deepEqual(JSON.parse(call('read-work-plan', 'release').stdout).waves, [['api', 'ui'], ['schema'], ['docs']]);
+  const thread = JSON.parse(call('prepare-thread', 'release', 'api').stdout);
+  assert.equal(thread.modelSelection.model, 'gpt-6.2-sol');
+  assert.deepEqual(thread.workspaceStrategy, { type: 'worktree', baseRef: git('rev-parse', 'HEAD'), startFromOrigin: false });
 });

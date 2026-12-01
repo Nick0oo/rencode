@@ -16,6 +16,7 @@ const descriptor = readFileSync(join(source, 'SKILL.md'), 'utf8');
 const aliases = ['t3', 't3gentle'].map((name) => [name, readFileSync(join(repo, 'skills', name, 'SKILL.md'), 'utf8')]);
 const resources = ['references/setup.md', 'references/library.md', 'references/workflow.md',
   'references/judgment.md', 'references/stacks.md', 'references/design.md', 'references/contributing.md',
+  'references/runtime.md', 'references/parallel.md',
   'assets/starter.json', 'assets/biome.json', 'assets/project-types.json']
   .map((name) => [name, readFileSync(join(source, name), 'utf8')]);
 const roots = process.env.RENCODE_SKILLS_HOME ? [resolve(process.env.RENCODE_SKILLS_HOME)] : [...new Set([

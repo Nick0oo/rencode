@@ -2,7 +2,7 @@
 
 # Skills
 
-La base de Gentle incluye `go-testing`, `skill-creator`, `skill-improver`, `skill-registry`, `chained-pr`, `cognitive-doc-design` y `work-unit-commits`.
+La instalación base de Gentle incluye `go-testing`, `skill-creator`, `skill-improver`, `skill-registry`, `chained-pr`, `cognitive-doc-design`, `work-unit-commits`, `judgment-day`.
 
 Registra una skill opcional con `pnpm catalog set skill <archivo.json>` y vincúlala al tipo, paquete o perfil que la necesite.
 

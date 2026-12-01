@@ -6,6 +6,9 @@ import { exportLibrary, importLibrary, loadProject, loadTemplate, planLibrary, s
 import { qualityPlan } from './quality.mjs';
 import { applyProjectType, loadProjectTypes, profileQuality, projectType } from './project-types.mjs';
 import { loadChecks, verify } from './verify.mjs';
+import { listSkillDirectory, planSkillImports } from './local-skills.mjs';
+import { gentleStatus, prepareDelegation, readOnboarding, roleMatrix, saveOnboarding, skillRegistry } from './runtime.mjs';
+import { planWork, prepareWorkThread, readWorkPlan, saveWorkPlan } from './work-plan.mjs';
 
 function projectQuality(root, selection, captured = false) {
   const current = selection ? undefined : loadProject(root);
@@ -29,6 +32,10 @@ function main([action, ...args]) {
   }
   if (action === 'read-profile' && args.length === 1) {
     console.log(JSON.stringify(loadTemplate(args[0]), null, 2));
+    return 0;
+  }
+  if (action === 'list-local-skills' && args.length === 1) {
+    console.log(JSON.stringify(listSkillDirectory(args[0]), null, 2));
     return 0;
   }
   if (action === 'read-type' && args.length === 1) {
@@ -56,6 +63,15 @@ function main([action, ...args]) {
     return 0;
   }
   const root = gitRoot(process.cwd());
+  if (action === 'onboard' && args.length <= 2) {
+    const profile = args.length ? validateProfile(readJson(args[0])) : root && loadProject(root);
+    console.log(JSON.stringify({ workspaceRoot: root ?? null, currentProfile: profile || null,
+      gentle: gentleStatus(root), saved: root ? readOnboarding(root) ?? null : null,
+      roles: roleMatrix(profile, args[1] && readJson(args[1])),
+      templates: templates().map((entry) => ({ name: entry.name, qualityPreset: profileQuality(entry) })),
+    }, null, 2));
+    return 0;
+  }
   if (action === 'inspect' && (args.length === 0 || (args.length === 1 && args[0] === '--compact'))) {
     const compact = args[0] === '--compact';
     const summarize = (profile) => profile && { name: profile.name, qualityPreset: profileQuality(profile), skillPacks: profile.skillPacks ?? [] };
@@ -73,6 +89,29 @@ function main([action, ...args]) {
   }
   if (!root) throw new Error('La configuración y la verificación requieren un checkout Git.');
 
+  if (action === 'runtime-skills' && args.length === 0) {
+    console.log(JSON.stringify(skillRegistry(root), null, 2));
+    return 0;
+  }
+  if (action === 'prepare-delegate' && args.length >= 1 && args.length <= 2) {
+    console.log(JSON.stringify(prepareDelegation(root, readJson(args[0]), args[1] && readJson(args[1])), null, 2));
+    return 0;
+  }
+  if (['plan-work', 'save-work-plan'].includes(action) && args.length === 1) {
+    const plan = planWork(readJson(args[0]));
+    if (action === 'save-work-plan') saveWorkPlan(root, plan);
+    console.log(JSON.stringify(plan, null, 2));
+    return 0;
+  }
+  if (action === 'read-work-plan' && args.length === 1) {
+    console.log(JSON.stringify(readWorkPlan(root, args[0]), null, 2));
+    return 0;
+  }
+  if (action === 'prepare-thread' && args.length >= 2 && args.length <= 3) {
+    console.log(JSON.stringify(prepareWorkThread(root, args[0], args[1], args[2] && readJson(args[2])), null, 2));
+    return 0;
+  }
+
   if (action === 'save-design' && args.length === 1) {
     saveDesign(root, readJson(args[0]));
     console.log(`Diseño del proyecto guardado en ${root}.`);
@@ -87,15 +126,24 @@ function main([action, ...args]) {
   if ((action === 'plan' || action === 'apply') && args[0] &&
       (args.length === 1 || (action === 'apply' && args.length === 2 && args[1] === '--save-template'))) {
     requireDesign(root);
-    const draft = validateProfile(readJson(args[0]));
+    const input = readJson(args[0]);
+    const draft = validateProfile(input);
+    const skillsFrom = input.skillsFrom;
+    if (skillsFrom !== undefined && (typeof skillsFrom !== 'string' || !skillsFrom.trim())) throw new Error('skillsFrom requiere una carpeta.');
     const quality = projectQuality(root, profileQuality(draft) ?? 'maintenance');
     const profile = applyProjectType(draft, quality.type);
+    const rolesPreview = roleMatrix(profile, input.t3Capabilities);
     const steps = installationSteps(profile, root);
+    const local = planSkillImports(root, profile.localSkills ?? [], skillsFrom);
     if (action === 'plan') {
-      console.log(JSON.stringify({ root, profile, quality, steps }, null, 2));
+      console.log(JSON.stringify({ root, profile, roles: rolesPreview, quality,
+        gentleMode: profile.gentleMode ?? 'install', localSkills: local, steps }, null, 2));
       return 0;
     }
-    applyProfile(profile, root, steps);
+    const unavailable = rolesPreview.filter((role) => role.unavailable).map(({ label, unavailable }) => `${label} — ${unavailable}`);
+    if (unavailable.length) throw new Error(unavailable.join('\n'));
+    applyProfile(profile, root, steps, local);
+    saveOnboarding(root, profile, skillsFrom);
     if (args[1] === '--save-template') saveTemplate({ ...draft, qualityPreset: quality.preset, projectType: undefined }, true);
     console.log(`Perfil ${profile.name} configurado en ${root}.`);
     return 0;

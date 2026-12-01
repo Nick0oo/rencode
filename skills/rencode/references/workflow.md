@@ -9,19 +9,7 @@ Selecciona las comprobaciones que expresan el comportamiento esperado. Para una 
 3. Antes de una entrega, contrasta cada criterio aplicable con evidencia del candidato actual. Reporta fallos, ausencias y resultados manuales por separado. Reejecuta las comprobaciones afectadas después de corregir. Pasa a revisión solo con una descripción precisa de la evidencia disponible y las limitaciones.
 4. Activa las skills y los roles especializados que hagan falta para ese trabajo. Usa el diff, rutas y evidencia como contexto inicial. La salida de un LLM complementa la comprobación ejecutable.
 
-## Roles para delegaciones autorizadas
-
-Pasa al rol el objetivo, rutas relevantes, criterios y el formato del resultado. Usa solo las skills que cubren el encargo. Un trabajo pequeño con comprobación directa normalmente cabe en el hilo principal. Cuando corresponda transferirlo, da al siguiente agente un resumen con alcance, decisiones y evidencia de pruebas.
-
-| Rol de perfil | Encargo y evidencia |
-| --- | --- |
-| `research` | Localiza módulos, dependencias y restricciones. Devuelve rutas concretas y dudas abiertas. |
-| `frontend` | Implementa el flujo y verifica estados, accesibilidad y tamaños relevantes. Devuelve el resultado de la prueba o evidencia del recorrido. |
-| `backend` | Implementa contrato, reglas de dominio y persistencia. Devuelve casos de prueba y diagnóstico de migraciones si corresponden. |
-| `devops` | Prepara CI, empaquetado o configuración de infraestructura. Devuelve validación o plan, más la forma de revertir cuando aplique. Una publicación efectiva requiere el destino y el alcance autorizados. |
-| `test` | Ejecuta comprobaciones sobre el candidato y devuelve evidencia reproducible de sus criterios. |
-| `review` | Revisa cambios con referencias concretas y explica impacto y severidad. |
-| `judgeA`, `judgeB` | Sigue [Judgment Day](judgment.md) para revisar de forma independiente el mismo árbol. |
+Para una delegación autorizada usa [Runtime y delegación](runtime.md). Para trabajo en varios hilos usa [Planificación paralela](parallel.md).
 
 ## Comprobaciones ejecutables
 

@@ -5,6 +5,7 @@ import { readJson, readText, writeJson, writeText } from '../src/process.mjs';
 import { optionalSkills, roles } from '../src/profiles.mjs';
 import { loadProjectTypes, profileQuality, validateProjectType } from '../src/project-types.mjs';
 import { validateStarter } from '../src/shared-library.mjs';
+import { gentleSkills } from '../src/setup.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const assets = join(root, 'skills', 'rencode', 'assets');
@@ -47,7 +48,7 @@ function documents(types, catalog) {
   docs.set('paquetes.md', md('# Paquetes', 'Cada paquete se suma a las skills base de Gentle AI. Edita o agrega un paquete con `pnpm catalog set paquete <archivo.json>`.',
     ['| Paquete | Skills extra |', '| --- | --- |', ...skillPacks.map(({ name, extras }) => `| ${name} | ${ids(extras)} |`)].join('\n'), '[Catálogo de skills](skills.md)'));
   const sources = { ...optionalSkills, ...Object.fromEntries(skills.map((entry) => [entry.name, entry])) };
-  docs.set('skills.md', md('# Skills', 'La base de Gentle incluye `go-testing`, `skill-creator`, `skill-improver`, `skill-registry`, `chained-pr`, `cognitive-doc-design` y `work-unit-commits`.',
+  docs.set('skills.md', md('# Skills', `La instalación base de Gentle incluye ${ids(gentleSkills)}.`,
     'Registra una skill opcional con `pnpm catalog set skill <archivo.json>` y vincúlala al tipo, paquete o perfil que la necesite.',
     ['| ID | Fuente | Skill publicada | Paquetes |', '| --- | --- | --- | --- |', ...Object.entries(sources).map(([name, entry]) => {
       const [repo, revision] = entry.source.split('#');

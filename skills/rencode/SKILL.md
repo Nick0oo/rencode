@@ -4,20 +4,21 @@ description: "Trigger: $rencode, Gentle en T3 Code. Configura proyectos, control
 license: UNLICENSED
 metadata:
   author: rencode
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # rencode
 
 ## Activación
 
-Al invocar la skill sola, ofrece **Proyecto nuevo**, **Configurar este repo** y **Biblioteca y verificación** con el selector de la sesión si está disponible. Si el usuario ya eligió una acción, abre su referencia directamente y reutiliza sus respuestas.
+Al invocar la skill sola, ofrece **Proyecto nuevo**, **Configurar este repo** y **Biblioteca y verificación**. Usa el selector de la sesión si está disponible. Si el usuario indicó una acción, abre su referencia y reutiliza sus respuestas.
 
 ## Reglas
 
 - Mantén la interacción en el compositor de T3. Usa el script de la skill desde el checkout elegido.
 - Selecciona el tipo de proyecto y revisa sus controles antes de elegir modelos, paquetes o skills. Define qué resultado observable debe pasar las comprobaciones.
 - Para un proyecto nuevo, recomienda arquitectura, stack y controles. Espera un diseño coherente y confirmado antes de configurar el proyecto.
+- Antes de una delegación autorizada, resuelve el encargo con `prepare-delegate`. Usa el modelo guardado y las rutas exactas de las skills pertinentes. Un cambio acotado se trabaja en el hilo actual.
 
 ## Acciones
 
@@ -27,8 +28,10 @@ Al invocar la skill sola, ofrece **Proyecto nuevo**, **Configurar este repo** y 
 | Configurar un repo | [Configuración](references/setup.md) |
 | Editar, importar o exportar perfiles, paquetes y extras | [Biblioteca](references/library.md) |
 | Editar tipos, perfiles, paquetes o skills del equipo en rencode | [Catálogo compartido](references/contributing.md) |
-| Verificar o asignar roles | [Trabajo y verificación](references/workflow.md) |
+| Asignar roles o preparar un subagente | [Runtime y delegación](references/runtime.md) |
+| Planificar trabajo en hilos paralelos | [Planificación paralela](references/parallel.md) |
+| Verificar un candidato | [Trabajo y verificación](references/workflow.md) |
 | Preparar o consultar CodeGraph | [Configuración](references/setup.md) |
 | Evaluar un cambio a pedido o de riesgo alto según el perfil | [Judgment Day](references/judgment.md) |
 
-Devuelve el perfil elegido y los controles pendientes al configurar un proyecto. Al verificar, lee el informe del script y devuelve el árbol Git, los resultados y el enlace a la evidencia.
+Al configurar, devuelve los modelos por rol, el modo de Gentle y lo que falta comprobar. Al verificar, devuelve el árbol Git, los resultados y el enlace a la evidencia.

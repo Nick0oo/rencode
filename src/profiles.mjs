@@ -25,7 +25,7 @@ const drivers = {
 
 const profileName = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 const reservedName = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
-const validName = (name) => typeof name === 'string' && profileName.test(name) && !reservedName.test(name);
+export const validName = (name) => typeof name === 'string' && profileName.test(name) && !reservedName.test(name);
 const routeToken = /^[a-zA-Z0-9][a-zA-Z0-9_./:@+-]{0,199}$/;
 const gitSource = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(?:#[a-zA-Z0-9_.\/-]+)?$/;
 const profileDirectory = join(profileHome, 'profiles');
@@ -160,6 +160,11 @@ export function validateProfile(profile) {
     throw new Error('Usa una lista de nombres válidos en skillPacks.');
   }
   if (typeof profile.codegraph !== 'boolean') throw new Error('El perfil requiere codegraph: true o false.');
+  const gentleMode = profile.gentleMode;
+  if (gentleMode !== undefined && !['reuse', 'install'].includes(gentleMode)) {
+    throw new Error('Selecciona reuse o install para Gentle AI.');
+  }
+  const localSkills = checkExtras(profile.localSkills ?? []);
   if (profile.qualityPreset !== undefined && !qualityPresets.includes(profile.qualityPreset)) {
     throw new Error(`Tipo de proyecto desconocido: ${profile.qualityPreset}.`);
   }
@@ -177,6 +182,8 @@ export function validateProfile(profile) {
     ...(reviewPolicy ? { reviewPolicy } : {}),
     ...(profile.qualityPreset ? { qualityPreset: profile.qualityPreset } : {}),
     ...(type ? { projectType: type } : {}),
+    ...(gentleMode ? { gentleMode } : {}),
+    ...(localSkills.length ? { localSkills } : {}),
     codegraph: profile.codegraph,
   };
 }

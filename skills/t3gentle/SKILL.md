@@ -4,7 +4,7 @@ description: "Trigger: $t3gentle. Abre rencode para configurar proyectos, elegir
 license: UNLICENSED
 metadata:
   author: rencode
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 Carga [rencode](../rencode/SKILL.md) y sigue su flujo. Una invocación sola abre el menú de selección.
